@@ -47,6 +47,8 @@ Literały obiektów mogą zawierać pola typu `number`, `string` i `boolean`. Ob
 
 Dynamiczne tablice typów klasowych, np. `const items: MyClass[] = []`, obsługują przypisanie istniejącej instancji lub `new MyClass()` bez argumentów do indeksu, np. `items[0] = new MyClass()`. Pola `number` obiektów w tablicy można odczytywać i modyfikować przez `items[index].field`; metody elementów można też wywoływać przez tablicową właściwość klasy, np. `this.items[index].render()`.
 
+Instrukcja `delete name` zwalnia dynamiczną tablicę i zeruje jej długość oraz pojemność. Dla tekstu zwalnia bufor utworzony przez `+=`, `concat`, `slice`/`substring`, `replace` lub transformację wielkości liter; teksty stałe i aliasy nie są zwalniane. Można jej też użyć do zwalniania instancji klasy zaalokowanej na stercie. Parametrów i tablic statycznych nie można usuwać; usuwany zasób powinien być właścicielem alokacji i być usuwany najwyżej raz. Przykład: `.\test.cmd testdelete`.
+
 ## JSON
 
 `JSON.parse` zachowuje dotychczasową ścieżkę kompilacji literałów i stałych tekstowych. Tekst dostępny dopiero w czasie działania daje dynamiczną wartość `any`, której typy runtime są tagowane: `0` — `undefined` (brak węzła), `1` — JSON `null`, `2` — boolean, `3` — number, `4` — string, `5` — array, `6` — object. Obiekty przechowują klucze i łańcuchy węzłów potomnych; tablice przechowują uporządkowane węzły. Parser obsługuje zagnieżdżone struktury oraz typowe sekwencje escape i `\uXXXX`, a głębokość zagnieżdżenia jest ograniczona do 256.

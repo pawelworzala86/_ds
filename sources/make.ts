@@ -4,6 +4,7 @@ import Base from "./elements/base.ts"
 
 import Data from "./elements/data.ts"
 import Assign from "./elements/assign.ts"
+import Delete from "./elements/delete.ts"
 import Invoke from "./elements/invoke.ts"
 import Declare from "./elements/declare.ts"
 import Func from "./elements/func.ts"
@@ -36,6 +37,7 @@ export class Make{
         while(tokenizer.has()){
             if(TypeDeclaration.test(active,tokenizer)){
             }else if(Data.test(active,tokenizer,active instanceof Class)){
+            }else if(Delete.test(active,tokenizer)){
             }else if(Assign.test(active,tokenizer)){
             }else if(Declare.test(active,tokenizer)){
             }else if(Timeout.test(active,tokenizer)){

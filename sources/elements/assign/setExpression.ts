@@ -320,6 +320,7 @@ export function setExpression(assignment:Assign,target:DataElement,expression:st
         }
         assignment.target = target
         assignment.stringAppend = append
+        target.isHeapAllocated = append
         const value = expression.trim()
         if(!append&&/^[a-z_$][\w.$]*\([\s\S]*\)$/i.test(value)){
             const tokenizer = new Tokenizer(value)
@@ -334,6 +335,12 @@ export function setExpression(assignment:Assign,target:DataElement,expression:st
                 ||call.func?.returnType==='string'
             )){
                 assignment.stringCall = call
+               target.isHeapAllocated = Boolean(
+                   call.builtinStringReplace
+                   ||call.builtinStringRange
+                   ||call.builtinStringConcat
+                   ||call.builtinStringTransform
+               )
                 return
             }
         }
