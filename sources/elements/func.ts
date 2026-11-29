@@ -340,6 +340,8 @@ export class Func extends Base{
                 ||data.type==='boolean'&&data.isArray&&!data.dynamicArray
                 ||data.type==='ArrayBuffer'&&!data.isArray
                 ||data.type==='Task'
+                ||data.type==='string'&&!data.isArray
+                ||data.isArray&&data.dynamicArray
                 ||data.type==='any'&&data.isDynamicJSON&&!data.isArray
                 ||isPromiseType(data.type??undefined)&&data.type!=='Promise'
                 ||Boolean(data.classType)&&!data.isArray

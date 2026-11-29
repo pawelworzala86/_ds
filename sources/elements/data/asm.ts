@@ -179,6 +179,14 @@ export function emitDataAsm(data:Data,ASM:Asm){
             }
             return
         }
+        if(data.element!.isProcedureLocal&&data.element!.type==='string'&&!data.element!.isArray){
+            const label = `__ds_string_literal_${nextObjectStringLabelId()}`
+            ASM.addCode(`local ${data.element!.name} dq 0`)
+            ASM.addData(`${label} ${stringData(data.element!.value??'')}`)
+            ASM.addCode(`lea rax, [${label}]`)
+            ASM.addCode(`mov [${data.element!.name}], rax`)
+            return
+        }
         if(data.element!.isProcedureLocal&&!(data.element!.isArray&&data.element!.dynamicArray)){
             if(data.element!.type==='number'&&data.element!.numericKind==='float'){
                 const label = `__ds_local_literal_${data.element!.name}`

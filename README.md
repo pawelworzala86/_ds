@@ -49,6 +49,8 @@ Dynamiczne tablice typów klasowych, np. `const items: MyClass[] = []`, obsługu
 
 Instrukcja `delete name` zwalnia dynamiczną tablicę i zeruje jej długość oraz pojemność. Dla tekstu zwalnia bufor utworzony przez `+=`, `concat`, `slice`/`substring`, `replace` lub transformację wielkości liter; teksty stałe i aliasy nie są zwalniane. Można jej też użyć do zwalniania instancji klasy zaalokowanej na stercie. Parametrów i tablic statycznych nie można usuwać; usuwany zasób powinien być właścicielem alokacji i być usuwany najwyżej raz. Przykład: `.\test.cmd testdelete`.
 
+_DS automatycznie zbiera nieosiągalne bloki zaalokowane przez `malloc`, `calloc` i `realloc`, w tym dynamiczne bufory tekstów, tablice i instancje klas. Kolektor mark-and-sweep skanuje globalne dane, stos bieżącego wątku oraz wskaźniki w śledzonych blokach, więc obsługuje również cykle; uruchamia się po przekroczeniu progu pamięci, a nie natychmiast po ostatnim użyciu. Jest konserwatywny, dlatego przypadkowa wartość wyglądająca jak wskaźnik może opóźnić zwolnienie. Podczas działania wątków asynchronicznych kolekcja jest odkładana do czasu, gdy główny wątek będzie mógł ją bezpiecznie wykonać. Pamięć przydzielana przez zewnętrzne alokatory natywne nie jest zarządzana przez GC i nadal wymaga ręcznego zwolnienia. `delete` pozostaje dostępne do natychmiastowego zwalniania.
+
 ## JSON
 
 `JSON.parse` zachowuje dotychczasową ścieżkę kompilacji literałów i stałych tekstowych. Tekst dostępny dopiero w czasie działania daje dynamiczną wartość `any`, której typy runtime są tagowane: `0` — `undefined` (brak węzła), `1` — JSON `null`, `2` — boolean, `3` — number, `4` — string, `5` — array, `6` — object. Obiekty przechowują klucze i łańcuchy węzłów potomnych; tablice przechowują uporządkowane węzły. Parser obsługuje zagnieżdżone struktury oraz typowe sekwencje escape i `\uXXXX`, a głębokość zagnieżdżenia jest ograniczona do 256.
@@ -90,6 +92,7 @@ Każdy przykład można skompilować i uruchomić przez `.\test.cmd <nazwa>`, np
 | `testchain.ts` | Sekwencyjne wywołania metod zwracających `this`. |
 | `testfetch.ts` | Pobieranie stron po URL, bez options narazie - tylko pobieranie. |
 | `testfor.ts` | Pętla `for` z licznikiem i iteracja `for...in` po tablicach. |
+| `testgc.ts` | Automatyczne odzyskiwanie nieosiągalnych tekstów i dynamicznych tablic. |
 | `testfs.ts` | Zapis, odczyt oraz listowanie katalogu tymczasowego za pomocą modułu `system/fs.ts`. |
 | `testgl1.ts` | Podstawowe rysowanie trójkąta z użyciem OpenGL. |
 | `testgl2.ts` | Rozszerzenie sceny OpenGL o renderowanie fontu. Przykłady graficzne wymagają odpowiednich zasobów i środowiska Windows z obsługą OpenGL. |

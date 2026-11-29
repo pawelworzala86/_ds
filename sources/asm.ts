@@ -1,3 +1,5 @@
+import {getGCRuntime} from './gcRuntime.ts'
+
 let programEndId = 0
 
 export class Asm{
@@ -41,6 +43,38 @@ export class Asm{
         let procTxt = this.proc.join('')
         let dataTxt = this.data.join('')
         let impTxt = ''
+        const hasGarbageCollectedAllocations = ['malloc','calloc','realloc'].some(name=>
+            this.imp.msvcrt?.includes(name)
+        )
+        if(hasGarbageCollectedAllocations){
+            const rewriteMemoryCall = (_match:string,name:string)=>{
+                const wrapper = name.toLowerCase()==='malloc'?'alloc':name.toLowerCase()
+                return `call __ds_gc_${wrapper}`
+            }
+            codeTxt = codeTxt.replace(/\bcall\s+\[(malloc|calloc|realloc|free)\]/gi,rewriteMemoryCall)
+            procTxt = procTxt.replace(/\bcall\s+\[(malloc|calloc|realloc|free)\]/gi,rewriteMemoryCall)
+            procTxt += getGCRuntime(this.hasBackgroundThreads)
+            for(const name of ['malloc','calloc','realloc','free']){
+                this.addImport('msvcrt',name)
+            }
+            this.addImport('kernel32','AcquireSRWLockExclusive')
+            this.addImport('kernel32','ReleaseSRWLockExclusive')
+            this.addImport('kernel32','GetCurrentThreadStackLimits')
+            dataTxt = `__ds_gc_lock dq 0
+__ds_gc_head dq 0
+__ds_gc_total dq 0
+__ds_gc_threshold dq 1048576
+__ds_gc_changed dq 0
+__ds_gc_min dq 0
+__ds_gc_max dq 0
+__ds_gc_buckets dq ${Array(4096).fill('0').join(',')}
+__ds_gc_static_begin:
+${dataTxt}`
+            if(this.hasBackgroundThreads){
+                dataTxt += '__ds_active_threads dq 0\n'
+            }
+            dataTxt += '__ds_gc_static_end:\n'
+        }
         const programEnd = `__ds_program_end_${++programEndId}`
         const waitForBackgroundThreads = this.hasBackgroundThreads
             ? [
@@ -56,7 +90,9 @@ export class Asm{
             : ''
         if(this.hasBackgroundThreads){
             this.addImport('kernel32','Sleep')
-            dataTxt += '__ds_active_threads dq 0\n'
+            if(!hasGarbageCollectedAllocations){
+                dataTxt += '__ds_active_threads dq 0\n'
+            }
         }
         for(let dll of Object.keys(this.imp)){
             let functions:any = []
