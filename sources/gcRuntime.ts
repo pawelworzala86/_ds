@@ -305,6 +305,7 @@ __ds_gc_unlink_after_previous:
 __ds_gc_unlink_done:
     mov rax, [__ds_gc_total]
     sub rax, [__ds_gc_size]
+    sub rax, 40
     mov [__ds_gc_total], rax
     mov rcx, [__ds_gc_record]
     sub rsp, 40
@@ -369,6 +370,7 @@ proc __ds_gc_register
     mov [rax+24], rdx
     mov [__ds_gc_head], rax
     mov rdx, [__ds_gc_register_size]
+    add rdx, 40
     add [__ds_gc_total], rdx
     mov rcx, [__ds_gc_register_record]
     sub rsp, 40
@@ -557,6 +559,7 @@ __ds_gc_realloc_remove_found:
     mov rcx, [__ds_gc_total]
     mov rax, [rdx+8]
     sub rcx, rax
+    sub rcx, 40
     mov [__ds_gc_total], rcx
     cmp qword [__ds_gc_realloc_previous], 0
     jne __ds_gc_realloc_remove_after_previous
@@ -625,6 +628,7 @@ __ds_gc_free_unlink_previous:
 __ds_gc_free_release:
     mov rax, [__ds_gc_total]
     sub rax, [__ds_gc_free_size]
+    sub rax, 40
     mov [__ds_gc_total], rax
     mov rcx, [__ds_gc_free_record]
     sub rsp, 40
