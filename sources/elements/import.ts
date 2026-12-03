@@ -57,6 +57,7 @@ export class Import extends Base{
             module = {source,status:'compiling',exports:new Map<string,ModuleExport>()}
             files.set(file,module)
             const newTokenizer = new Tokenizer(source)
+            newTokenizer.sourceFile = file
             Make.compile(ASM,this.parent!,newTokenizer,file)
         }
         const source = module.source

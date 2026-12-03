@@ -14,6 +14,7 @@ export class Class extends Base{
     }
     set(tokenizer:Tokenizer,ASM:Asm){
         let tokens:string[] = tokenizer.getBlock()
+        const tokenLines = tokenizer.lastBlockLines
         const name = tokens[1]
         const parentClassName = tokens[2]==='extends'?tokens[3]:null
         const parentClass = parentClassName?this.parent!.getClass(parentClassName):null
@@ -27,6 +28,7 @@ export class Class extends Base{
         }
         const isClass = tokens[0]==='class'
         tokens = tokens.slice(bodyStart+1,bodyEnd)
+        const bodyLines = tokenLines.slice(bodyStart+1,bodyEnd)
         const element = new ClassElement(name,this.DATA,this.FUNCTIONS,parentClass)
         if(isClass){
             element.runtimeTypeId = ++classRuntimeTypeId
@@ -35,8 +37,7 @@ export class Class extends Base{
         this.classElement = element
         this.parent!.addClass(element)
         Func.predeclareClassMethods(this,tokens)
-        const tokenizer2 = new Tokenizer('')
-        tokenizer2.tokens = tokens
+        const tokenizer2 = Tokenizer.fromTokens(tokenizer,tokens,bodyLines)
         Make.compile(ASM,this,tokenizer2,null)
 
         element.props = [...(parentClass?.props??[]),...this.DATA]

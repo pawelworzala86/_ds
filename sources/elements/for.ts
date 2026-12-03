@@ -104,7 +104,8 @@ export class For extends While{
             throw new Error('Expected "{" after for header')
         }
         tokenizer.move(-1)
-        this.thenBranch = this.compileBranch(tokenizer.getBlock())
+        const bodyTokens = tokenizer.getBlock()
+        this.thenBranch = this.compileBranch(bodyTokens,tokenizer.lastBlockLines,tokenizer)
     }
 
     setForIn(tokens:string[],tokenizer:Tokenizer){
@@ -152,7 +153,8 @@ export class For extends While{
             throw new Error('Expected "{" after for-in header')
         }
         tokenizer.move(-1)
-        this.thenBranch = this.compileBranch(tokenizer.getBlock())
+        const bodyTokens = tokenizer.getBlock()
+        this.thenBranch = this.compileBranch(bodyTokens,tokenizer.lastBlockLines,tokenizer)
     }
 
     setForOf(tokens:string[],tokenizer:Tokenizer){
@@ -246,7 +248,8 @@ export class For extends While{
             throw new Error('Expected "{" after for-of header')
         }
         tokenizer.move(-1)
-        this.thenBranch = this.compileBranch(tokenizer.getBlock())
+        const bodyTokens = tokenizer.getBlock()
+        this.thenBranch = this.compileBranch(bodyTokens,tokenizer.lastBlockLines,tokenizer)
     }
 
     compileHeaderStatement(tokens:string[],statements:Base[],allowDeclaration:boolean){

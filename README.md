@@ -78,6 +78,17 @@ Przykłady pokazują również podstawowe konstrukcje sterujące i sposób pracy
 - Dostępne przykłady demonstrują sprawdzanie typów przez `typeof` i `instanceof`, a także wartości logiczne w zmiennych, warunkach, polach obiektów, tablicach i parametrach funkcji.
 - Obsługiwane importy pozwalają korzystać z modułów projektu, w tym opakowań funkcji systemowych Windows.
 
+## Debugger
+
+Wstaw `debugger;` w miejscu, w którym program ma się zatrzymać, a następnie skompiluj go z opcją `--debug`:
+
+```powershell
+node .\sources\compile.ts .\examples\testdebugger.ts .\dist\testdebugger.exe --debug
+.\dist\testdebugger.exe
+```
+
+Breakpoint wypisuje plik, numer i treść bieżącej linii oraz widoczne zmienne z ich wartościami. Naciśnij Enter, aby kontynuować, albo wpisz `q` i naciśnij Enter, aby zakończyć program. Bez `--debug` instrukcja `debugger;` nie zatrzymuje programu. To początkowa wersja debuggera z breakpointami w kodzie; nie obsługuje jeszcze krokowego wykonania ani breakpointów ustawianych z VS Code.
+
 ## Katalog przykładów
 
 Każdy przykład można skompilować i uruchomić przez `.\test.cmd <nazwa>`, np. `.\test.cmd testfor`. Skrypt kompiluje `examples/<nazwa>.ts` do pliku wykonywalnego w `dist`, a następnie go uruchamia.

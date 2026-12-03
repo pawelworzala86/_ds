@@ -14,6 +14,7 @@ export class Prototype extends Base{
 
     set(tokenizer:Tokenizer,ASM:Asm){
         const tokens = tokenizer.getBlock()
+        const tokenLines = tokenizer.lastBlockLines
         const declaredType = tokens[1]??''
         const resolvedType = TypePrototypeRegistry.resolveType(declaredType)
         const isAlias = TypePrototypeRegistry.hasType(declaredType)
@@ -35,8 +36,11 @@ export class Prototype extends Base{
         if(bodyStart===-1||bodyEnd===-1){
             throw new Error(`Prototype "${type}" is missing a body`)
         }
-        const bodyTokenizer = new Tokenizer('')
-        bodyTokenizer.tokens = tokens.slice(bodyStart+1,bodyEnd)
+        const bodyTokenizer = Tokenizer.fromTokens(
+            tokenizer,
+            tokens.slice(bodyStart+1,bodyEnd),
+            tokenLines.slice(bodyStart+1,bodyEnd)
+        )
         Make.compile(ASM,this,bodyTokenizer,null)
         for(const child of this.children){
             if(!(child instanceof Func)||!child.element?.name){

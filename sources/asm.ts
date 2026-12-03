@@ -9,6 +9,7 @@ export class Asm{
     proc:any = []
     imp:any = {}
     hasBackgroundThreads = false
+    debugEnabled = false
     addData(_data:string){
         this.data.push(_data+'\n')
     }

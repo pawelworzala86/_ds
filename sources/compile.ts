@@ -10,6 +10,7 @@ import {resetJSONRuntime} from './elements/data/jsonRuntime.ts'
 
 const sourceFile = process.argv[2]
 const targetFile = process.argv[3]
+const debugEnabled = process.argv.includes('--debug')
 
 
 const source = fs.readFileSync(sourceFile).toString()+'\n'
@@ -20,6 +21,7 @@ TypePrototypeRegistry.reset()
 resetJSONRuntime()
 
 const ASM:Asm = new Asm()
+ASM.debugEnabled = debugEnabled
 
 Make.compile(ASM,root,tokenizer,sourceFile)
 

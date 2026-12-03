@@ -50,7 +50,7 @@ export class Iff extends Base{
         }
         tokenizer.move(-1)
         const thenTokens = tokenizer.getBlock()
-        this.thenBranch = this.compileBranch(thenTokens)
+        this.thenBranch = this.compileBranch(thenTokens,tokenizer.lastBlockLines,tokenizer)
 
         const afterBlock = tokenizer.index
         next = tokenizer.get()
@@ -76,14 +76,20 @@ export class Iff extends Base{
         if(next!=='{'){
             throw new Error('Expected "{" or "if" after else')
         }
-        this.elseBranch = this.compileBranch(tokenizer.getBlock())
+        const elseTokens = tokenizer.getBlock()
+        this.elseBranch = this.compileBranch(elseTokens,tokenizer.lastBlockLines,tokenizer)
     }
 
-    compileBranch(tokens:string[]){
+    compileBranch(tokens:string[],tokenLines:number[],source:Tokenizer){
         const branch = new Base(this)
-        const branchTokenizer = new Tokenizer('')
-        branchTokenizer.tokens = tokens.slice(1,-1)
-        Make.compile(new Asm(),branch,branchTokenizer)
+        const branchTokenizer = Tokenizer.fromTokens(
+            source,
+            tokens.slice(1,-1),
+            tokenLines.slice(1,-1)
+        )
+        const branchASM = new Asm()
+        branchASM.debugEnabled = source.debugEnabled
+        Make.compile(branchASM,branch,branchTokenizer)
         return branch
     }
 

@@ -20,6 +20,7 @@ import Switch from "./elements/switch.ts"
 import Break from "./elements/break.ts"
 import Return from "./elements/return.ts"
 import Await from "./elements/await.ts"
+import DebuggerStatement from "./elements/debugger.ts"
 import Timeout from "./elements/timeout.ts"
 import ClearTimeout from "./elements/clearTimeout.ts"
 import New from "./elements/new.ts"
@@ -30,6 +31,10 @@ export class Make{
     constructor(){
     }
     static compile(ASM:Asm,active:Base,tokenizer:Tokenizer,filePath:string|null=null){
+        tokenizer.debugEnabled = ASM.debugEnabled
+        if(filePath){
+            tokenizer.sourceFile = filePath
+        }
         if(!active.parent){
             TypePrototypeRegistry.predeclareTypes(tokenizer.tokens)
         }
@@ -45,6 +50,7 @@ export class Make{
             }else if(New.test(active,tokenizer)){
             }else if(Invoke.test(active,tokenizer)){
             }else if(Await.test(active,tokenizer)){
+            }else if(DebuggerStatement.test(active,tokenizer)){
             }else if(Func.test(active,tokenizer,ASM,active instanceof Class)){
             }else if(Call.test(active,tokenizer)){
             }else if(Import.test(active,tokenizer,filePath,ASM)){

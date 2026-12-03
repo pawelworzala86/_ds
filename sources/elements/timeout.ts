@@ -36,7 +36,9 @@ export class Timeout extends Base{
         }
         this.validateCapturedLocals(callback[1])
         const callbackTokenizer = new Tokenizer(callback[1]+'\n')
-        Make.compile(new Asm(),this,callbackTokenizer,null)
+        const callbackCompilerASM = new Asm()
+        callbackCompilerASM.debugEnabled = tokenizer.debugEnabled
+        Make.compile(callbackCompilerASM,this,callbackTokenizer,null)
         for(const data of this.DATA){
             if(!data.isParameter&&(
                 data.type==='number'&&!data.isArray
@@ -130,6 +132,7 @@ export class Timeout extends Base{
 
         const callbackASM = new Asm()
         callbackASM.runtimeOwner = ASM.runtimeOwner??ASM
+        callbackASM.debugEnabled = ASM.debugEnabled
         for(const child of this.children){
             child.asm(callbackASM)
         }

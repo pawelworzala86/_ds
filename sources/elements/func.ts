@@ -279,9 +279,11 @@ export class Func extends Base{
     }
     set(tokenizer:Tokenizer,ASM:Asm,classMethod=false,isAsync=false){
         let tokens:string[] = tokenizer.getBlock()
+        let tokenLines = tokenizer.lastBlockLines
         const prefixLength = classMethod?1:isAsync?3:2
         const name = tokens[classMethod?0:isAsync?2:1]
         tokens.splice(0,prefixLength)
+        tokenLines = tokenLines.slice(prefixLength)
         //console.log('tokens',tokens)
 
         const predeclared = this.parent!.FUNCTIONS.find(func=>func.name===name&&Func.predeclared.has(func))
@@ -312,6 +314,7 @@ export class Func extends Base{
             : null
         this.returnType = returnType
         tokens = tokens.slice(bodyStart + 1, bodyEnd)
+        tokenLines = tokenLines.slice(bodyStart+1,bodyEnd)
 
         for(const param of params){
             const arrayType = param.type.match(/^([a-z_$][\w$]*)\[\]$/i)
@@ -329,8 +332,7 @@ export class Func extends Base{
                 &&param.declaredType?.toLowerCase()!=='staticjson'
             this.addData(element)
         }
-        const tokenizer2 = new Tokenizer('')
-        tokenizer2.tokens = tokens
+        const tokenizer2 = Tokenizer.fromTokens(tokenizer,tokens,tokenLines)
         Make.compile(ASM,this,tokenizer2,null)
         for(const data of this.DATA){
             if(!data.isParameter&&!data.isReturnedArray&&(
@@ -379,6 +381,7 @@ export class Func extends Base{
     asm(ASM:Asm){
         const asm = new Asm()
         asm.runtimeOwner = ASM.runtimeOwner??ASM
+        asm.debugEnabled = ASM.debugEnabled
         this.returnLabel = `__ds_return_${++returnId}`
         const params = this.element?.params.map((param:any)=>{
             return param.name
@@ -465,6 +468,7 @@ export class Func extends Base{
     getStructCode(ASM:Asm){
         const asm = new Asm()
         asm.runtimeOwner = ASM.runtimeOwner??ASM
+        asm.debugEnabled = ASM.debugEnabled
         const emissionId = ++structCodeEmissionId
         this.returnLabel = `__ds_return_${++returnId}`
         for(const node of this.children){

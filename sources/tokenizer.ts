@@ -3,10 +3,50 @@ import {parseRegExpLiteral,readRegExpLiteralAt} from './regex.ts'
 export class Tokenizer{
     original:string
     tokens:string[] = []
+    tokenLines:number[] = []
+    lastBlockLines:number[] = []
+    sourceFile:string|null = null
+    sourceLines:string[]
+    debugEnabled = false
     index:number = 0
     constructor(text:string){
         this.original = text
-        this.tokens = Tokenizer.tokenize(Tokenizer.removeComments(text))
+        this.sourceLines = text.split(/\r?\n/)
+        const cleaned = Tokenizer.removeComments(text)
+        this.tokens = Tokenizer.tokenize(cleaned)
+        this.tokenLines = Tokenizer.getTokenLines(cleaned,this.tokens)
+    }
+    static fromTokens(parent:Tokenizer,tokens:string[],tokenLines:number[]){
+        const tokenizer = new Tokenizer('')
+        tokenizer.original = parent.original
+        tokenizer.sourceLines = parent.sourceLines
+        tokenizer.sourceFile = parent.sourceFile
+        tokenizer.debugEnabled = parent.debugEnabled
+        tokenizer.tokens = tokens
+        tokenizer.tokenLines = tokenLines
+        return tokenizer
+    }
+    static getTokenLines(text:string,tokens:string[]){
+        const lines:number[] = []
+        let cursor = 0
+        let line = 1
+        const countNewlines = (value:string)=>value.match(/\n/g)?.length??0
+        for(const token of tokens){
+            const tokenIndex = text.indexOf(token,cursor)
+            if(tokenIndex===-1){
+                lines.push(line)
+                continue
+            }
+            line += countNewlines(text.slice(cursor,tokenIndex))
+            lines.push(line)
+            cursor = tokenIndex+token.length
+            line += countNewlines(token)
+        }
+        return lines
+    }
+    getSourceLine(tokenIndex:number){
+        const line = this.tokenLines[tokenIndex]
+        return line?this.sourceLines[line-1]??'':''
     }
     static tokenize(text:string){
         const tokens:string[] = []
@@ -174,6 +214,7 @@ export class Tokenizer{
     }
     getBlock(){
         let tokens:string[] = []
+        this.lastBlockLines = []
         let open:number = 0
         let index = this.index
         for(index=this.index;index<this.tokens.length;index++){
@@ -183,11 +224,13 @@ export class Tokenizer{
                 open--
                 if(open==0){
                     tokens.push('}')
+                    this.lastBlockLines.push(this.tokenLines[index]??1)
                     this.index = index + 1
                     return tokens
                 }
             }
             tokens.push(this.tokens[index])
+            this.lastBlockLines.push(this.tokenLines[index]??1)
         }
         this.index = index
         return tokens

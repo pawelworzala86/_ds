@@ -34,7 +34,8 @@ export class While extends Iff{
             throw new Error('Expected "{" after while condition')
         }
         tokenizer.move(-1)
-        this.thenBranch = this.compileBranch(tokenizer.getBlock())
+        const bodyTokens = tokenizer.getBlock()
+        this.thenBranch = this.compileBranch(bodyTokens,tokenizer.lastBlockLines,tokenizer)
     }
 
     asm(ASM:Asm){

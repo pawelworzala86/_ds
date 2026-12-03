@@ -42,10 +42,10 @@ export class Switch extends Iff{
         }
         tokenizer.move(-1)
         const tokens = tokenizer.getBlock()
-        this.parseCases(tokens.slice(1,-1))
+        this.parseCases(tokens.slice(1,-1),tokenizer.lastBlockLines.slice(1,-1),tokenizer)
     }
 
-    parseCases(tokens:string[]){
+    parseCases(tokens:string[],tokenLines:number[],source:Tokenizer){
         let index = 0
         let hasDefault = false
         while(index<tokens.length){
@@ -75,6 +75,7 @@ export class Switch extends Iff{
             hasDefault ||= kind==='default'
 
             const bodyTokens:string[] = []
+            const bodyLines:number[] = []
             let depth = 0
             while(index<tokens.length){
                 const token = tokens[index]
@@ -90,6 +91,7 @@ export class Switch extends Iff{
                     depth--
                 }
                 bodyTokens.push(token)
+                bodyLines.push(tokenLines[index]??1)
                 index++
             }
             if(kind==='default'&&labelTokens.length){
@@ -106,9 +108,10 @@ export class Switch extends Iff{
                 throw new Error('Switch expression and case value must have matching types')
             }
             const branch = new Base(this)
-            const branchTokenizer = new Tokenizer('')
-            branchTokenizer.tokens = bodyTokens
-            Make.compile(new Asm(),branch,branchTokenizer)
+            const branchTokenizer = Tokenizer.fromTokens(source,bodyTokens,bodyLines)
+            const branchASM = new Asm()
+            branchASM.debugEnabled = source.debugEnabled
+            Make.compile(branchASM,branch,branchTokenizer)
             this.cases.push({value,body:branch,label:nextLabel('switch_case')})
         }
     }
