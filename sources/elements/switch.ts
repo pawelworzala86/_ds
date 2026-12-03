@@ -111,6 +111,7 @@ export class Switch extends Iff{
             const branchTokenizer = Tokenizer.fromTokens(source,bodyTokens,bodyLines)
             const branchASM = new Asm()
             branchASM.debugEnabled = source.debugEnabled
+            branchASM.debugDapEnabled = source.debugDapEnabled
             Make.compile(branchASM,branch,branchTokenizer)
             this.cases.push({value,body:branch,label:nextLabel('switch_case')})
         }

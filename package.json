@@ -1,8 +1,63 @@
 {
   "name": "_ds",
   "version": "1.0.0",
+  "publisher": "pawelworzala86",
+  "displayName": "_DS Debugger",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onDebug"
+  ],
+  "contributes": {
+    "debuggers": [
+      {
+        "type": "ds",
+        "label": "_DS Debugger",
+        "languages": [
+          "typescript"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Path to the _DS TypeScript-like source file."
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working directory for compilation and execution."
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "outFile": {
+                "type": "string",
+                "description": "Optional path for the compiled executable."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "name": "Debug _DS current file",
+            "type": "ds",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${workspaceFolder}"
+          }
+        ]
+      }
+    ]
+  },
   "description": "",
-  "main": "index.js",
   "directories": {
     "example": "examples"
   },

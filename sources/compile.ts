@@ -10,7 +10,8 @@ import {resetJSONRuntime} from './elements/data/jsonRuntime.ts'
 
 const sourceFile = process.argv[2]
 const targetFile = process.argv[3]
-const debugEnabled = process.argv.includes('--debug')
+const debugDapEnabled = process.argv.includes('--debug-dap')
+const debugEnabled = process.argv.includes('--debug')||debugDapEnabled
 
 
 const source = fs.readFileSync(sourceFile).toString()+'\n'
@@ -22,6 +23,7 @@ resetJSONRuntime()
 
 const ASM:Asm = new Asm()
 ASM.debugEnabled = debugEnabled
+ASM.debugDapEnabled = debugDapEnabled
 
 Make.compile(ASM,root,tokenizer,sourceFile)
 
@@ -36,3 +38,9 @@ console.log(code)
 
 const exe = CompileASM(code)
 fs.writeFileSync(targetFile,exe)
+if(debugDapEnabled){
+    const locations = ASM.debugLocations.filter((location,index,array)=>
+        array.findIndex(candidate=>candidate.file===location.file&&candidate.line===location.line)===index
+    )
+    fs.writeFileSync(`${targetFile}.dsdbg`,JSON.stringify({version:1,locations},null,2))
+}

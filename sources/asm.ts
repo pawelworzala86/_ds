@@ -2,6 +2,13 @@ import {getGCRuntime} from './gcRuntime.ts'
 
 let programEndId = 0
 
+export type DebugLocation = {
+    file:string
+    line:number
+    functionName:string|null
+    variables:{name:string,kind:'argument'|'local'|'global'}[]
+}
+
 export class Asm{
     runtimeOwner:Asm|null = null
     data:any = []
@@ -10,6 +17,8 @@ export class Asm{
     imp:any = {}
     hasBackgroundThreads = false
     debugEnabled = false
+    debugDapEnabled = false
+    debugLocations:DebugLocation[] = []
     addData(_data:string){
         this.data.push(_data+'\n')
     }
@@ -35,6 +44,9 @@ export class Asm{
         if(!this.imp[dll].includes(func)){
             this.imp[dll].push(func)
         }
+    }
+    addDebugLocation(location:DebugLocation){
+        this.debugLocations.push(location)
     }
     markBackgroundThreads(){
         this.hasBackgroundThreads = true

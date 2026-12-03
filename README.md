@@ -80,14 +80,25 @@ Przykłady pokazują również podstawowe konstrukcje sterujące i sposób pracy
 
 ## Debugger
 
-Wstaw `debugger;` w miejscu, w którym program ma się zatrzymać, a następnie skompiluj go z opcją `--debug`:
+Projekt zawiera debugger DAP dla VS Code. Aby uruchomić go z repozytorium:
+
+1. Otwórz `C:\_ds` w VS Code i wybierz konfigurację `Extension: _DS Debugger`.
+2. Naciśnij F5, aby otworzyć Extension Development Host.
+3. W nowym oknie otwórz plik _DS, ustaw breakpointy w marginesie i wybierz `Debug _DS current file`.
+4. Naciśnij F5; F10, F11 i Shift+F11 wykonują krok nad, wejście i wyjście.
+
+Wymagany jest `node` dostępny w `PATH` oraz sąsiedni katalog `C:\_winasm`, z którego korzysta kompilator. Kompilacja debugowa tworzy obok programu wykonywalnego plik `.dsdbg`; breakpointy są sprawdzane względem wygenerowanych punktów instrukcji.
+
+Pierwsza wersja pokazuje argumenty, zmienne lokalne i globalne jako tekst oraz bieżącą ramkę stosu. Nie udostępnia jeszcze pełnego stosu wywołań, rozwijania obiektów/tablic ani breakpointów warunkowych. Zatrzymanie odbywa się w punktach kontrolnych, więc `pause` jest kooperacyjne. Adapter mostkuje obecny prompt `getchar()` i rozpoznaje metadane zatrzymania ze strumienia wyjściowego; dedykowany kanał nazwany pozostaje do wdrożenia.
+
+Niezależnie od VS Code nadal działa pierwotny debugger konsolowy:
 
 ```powershell
 node .\sources\compile.ts .\examples\testdebugger.ts .\dist\testdebugger.exe --debug
 .\dist\testdebugger.exe
 ```
 
-Breakpoint wypisuje plik, numer i treść bieżącej linii oraz widoczne zmienne z ich wartościami. Naciśnij Enter, aby kontynuować, albo wpisz `q` i naciśnij Enter, aby zakończyć program. Bez `--debug` instrukcja `debugger;` nie zatrzymuje programu. To początkowa wersja debuggera z breakpointami w kodzie; nie obsługuje jeszcze krokowego wykonania ani breakpointów ustawianych z VS Code.
+W tym trybie `debugger;` wypisuje plik, linię i widoczne zmienne; Enter wznawia program, a `q` kończy proces. Bez `--debug` instrukcja nie zatrzymuje programu.
 
 ## Katalog przykładów
 

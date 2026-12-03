@@ -89,6 +89,7 @@ export class Iff extends Base{
         )
         const branchASM = new Asm()
         branchASM.debugEnabled = source.debugEnabled
+        branchASM.debugDapEnabled = source.debugDapEnabled
         Make.compile(branchASM,branch,branchTokenizer)
         return branch
     }

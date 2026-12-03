@@ -48,6 +48,7 @@ export function createInlineCallback(active:Base,source:string,type:string|strin
 export class Func extends Base{
     static predeclared = new WeakSet<FuncElement>()
     element:FuncElement|null = null
+    debugFunctionName:string|null = null
     constructor(parent:Base){
         super(parent)
         this.isFunctionScope = true
@@ -282,6 +283,7 @@ export class Func extends Base{
         let tokenLines = tokenizer.lastBlockLines
         const prefixLength = classMethod?1:isAsync?3:2
         const name = tokens[classMethod?0:isAsync?2:1]
+        this.debugFunctionName = name
         tokens.splice(0,prefixLength)
         tokenLines = tokenLines.slice(prefixLength)
         //console.log('tokens',tokens)
@@ -382,6 +384,7 @@ export class Func extends Base{
         const asm = new Asm()
         asm.runtimeOwner = ASM.runtimeOwner??ASM
         asm.debugEnabled = ASM.debugEnabled
+        asm.debugDapEnabled = ASM.debugDapEnabled
         this.returnLabel = `__ds_return_${++returnId}`
         const params = this.element?.params.map((param:any)=>{
             return param.name
@@ -392,6 +395,9 @@ export class Func extends Base{
         }
         if(asm.hasBackgroundThreads){
             ASM.markBackgroundThreads()
+        }
+        for(const location of asm.debugLocations){
+            ASM.addDebugLocation(location)
         }
         asm.addCode(`${this.returnLabel}:`)
         asm.addCode('ret')
@@ -469,6 +475,7 @@ export class Func extends Base{
         const asm = new Asm()
         asm.runtimeOwner = ASM.runtimeOwner??ASM
         asm.debugEnabled = ASM.debugEnabled
+        asm.debugDapEnabled = ASM.debugDapEnabled
         const emissionId = ++structCodeEmissionId
         this.returnLabel = `__ds_return_${++returnId}`
         for(const node of this.children){
@@ -504,6 +511,9 @@ export class Func extends Base{
         const signature = `proc ${this.element!.name}${params?`, ${params}`:''}`
         for(const data of asm.getData()){
             ASM.addData(remapSymbols(data.trimEnd()))
+        }
+        for(const location of asm.debugLocations){
+            ASM.addDebugLocation(location)
         }
         for(const dll of Object.keys(asm.imp)){
             for(const importedFunction of asm.imp[dll]){

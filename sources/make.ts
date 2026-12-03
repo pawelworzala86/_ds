@@ -32,6 +32,7 @@ export class Make{
     }
     static compile(ASM:Asm,active:Base,tokenizer:Tokenizer,filePath:string|null=null){
         tokenizer.debugEnabled = ASM.debugEnabled
+        tokenizer.debugDapEnabled = ASM.debugDapEnabled
         if(filePath){
             tokenizer.sourceFile = filePath
         }
@@ -39,7 +40,25 @@ export class Make{
             TypePrototypeRegistry.predeclareTypes(tokenizer.tokens)
         }
         Func.predeclare(active,tokenizer)
+        let lastCheckpointLine = -1
+        const nonExecutableTokens = new Set(['\n','{','}',';',',',':','function','class','type','interface','import','export','else'])
         while(tokenizer.has()){
+            const tokenIndex = tokenizer.index
+            const token = tokenizer.tokens[tokenIndex]
+            const line = tokenizer.tokenLines[tokenIndex]??1
+            const asyncFunction=token==='async'&&tokenizer.tokens[tokenIndex+1]==='function'
+            if(ASM.debugDapEnabled
+                &&tokenizer.sourceFile
+                &&!(active instanceof Class)
+                &&!nonExecutableTokens.has(token)
+                &&!asyncFunction
+                &&line!==lastCheckpointLine
+                &&token!=='debugger'){
+                const checkpoint = new DebuggerStatement(active)
+                checkpoint.setLocation(tokenizer,tokenIndex)
+                active.children.push(checkpoint)
+                lastCheckpointLine = line
+            }
             if(TypeDeclaration.test(active,tokenizer)){
             }else if(Data.test(active,tokenizer,active instanceof Class)){
             }else if(Delete.test(active,tokenizer)){

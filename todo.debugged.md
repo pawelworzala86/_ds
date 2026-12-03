@@ -2,9 +2,10 @@
 
 ## Stan obecny
 
-- Kompilacja z `--debug` i instrukcja `debugger;` zatrzymują program w jawnie wpisanym miejscu.
-- Konsola wypisuje plik, linię, tekst źródłowy i widoczne zmienne; Enter wznawia program, a `q` kończy proces.
-- Nie ma breakpointów ustawianych w marginesie VS Code, krokowego wykonania, inspekcji stosu ani panelu zmiennych.
+- `--debug` zachowuje konsolowe breakpointy `debugger;`.
+- `--debug-dap` dodaje punkty kontrolne dla instrukcji, zapisuje lokalizacje w `.dsdbg` i uruchamia program przez adapter DAP.
+- Rozszerzenie VS Code obsługuje breakpointy z marginesu, F5, F10/F11/Shift+F11, kontynuację, żądanie pauzy oraz podstawowe zakresy argumentów/lokalnych/globalnych.
+- Pierwsza wersja pokazuje tylko bieżącą ramkę, a wartości agregatów jako tekst. Nadal używa promptu `getchar()` i znacznika na stdout; nazwany potok oraz inspekcja pamięci/stosu pozostają do wdrożenia.
 
 ## Cel
 
@@ -14,8 +15,8 @@ Debugowanie z VS Code podobne w obsłudze do C++: F5 uruchamia program, kliknię
 
 ### 1. Metadane debugowania z kompilatora
 
-- [ ] Zdefiniować format pliku symboli, np. `.dsdbg`, generowanego obok EXE tylko w kompilacji debugowej.
-- [ ] Zapisać mapowanie plik źródłowy + linia → wykonywalne punkty zatrzymania; linie bez kodu mają wskazywać najbliższą poprawną instrukcję albo zgłaszać, że breakpoint jest nieprawidłowy.
+- [x] Zdefiniować format pliku symboli, np. `.dsdbg`, generowanego obok EXE tylko w kompilacji debugowej.
+- [x] Zapisać mapowanie plik źródłowy + linia → wykonywalne punkty zatrzymania; linie bez kodu są zgłaszane jako nieprawidłowe.
 - [ ] Zapisać nazwy funkcji, parametry, zakresy widoczności zmiennych, nazwy po manglingu i lokalizacje wartości w globalnej pamięci, stosie lub polach obiektu.
 - [ ] Dodać do tabeli typów informacje potrzebne do odczytu wartości: typ skalarny, układ klas, tablice, tekst i dynamiczny JSON.
 - [ ] Powiązać etykiety/offsety wygenerowanego kodu z adresami w EXE. Obecny interfejs assemblera zwraca bajty EXE, więc trzeba też udostępnić mapę symboli lub osobny wynik kompilacji z tymi danymi.
@@ -25,17 +26,17 @@ Debugowanie z VS Code podobne w obsłudze do C++: F5 uruchamia program, kliknię
 
 - [ ] Zastąpić prompt `getchar()` protokołem komunikacji między procesem a adapterem; nie używać stdout aplikacji jako kanału protokołu.
 - [ ] Dodać lokalny kanał sterowania, np. nazwany potok Windows, z handshake'em, wersją protokołu i jawnymi błędami połączenia.
-- [ ] Wstawiać punkty kontrolne w kompilowanym kodzie: przed instrukcjami, w warunkach pętli oraz przy wejściu/wyjściu z funkcji.
-- [ ] Obsłużyć komendy kontynuacji, krokowania i zakończenia procesu oraz zdarzenia zatrzymania z identyfikatorem wątku i punktem źródłowym.
+- [ ] Wstawiać punkty kontrolne w kompilowanym kodzie przed instrukcjami, w warunkach pętli oraz przy wejściu/wyjściu z funkcji. (Obecnie: przed instrukcjami.)
+- [x] Obsłużyć komendy kontynuacji, krokowania i zakończenia procesu oraz zdarzenia zatrzymania z identyfikatorem wątku i punktem źródłowym.
 - [ ] Ustalić semantykę `pause`: kooperacyjne zatrzymanie na następnym punkcie kontrolnym nie przerwie długiego wywołania natywnego ani blokującego I/O. Natychmiastowe zatrzymanie wymagałoby dodatkowej obsługi Windows Debug API.
 - [ ] Zapewnić, że zwykła kompilacja nie dodaje debugowego kodu ani zależności runtime.
 
 ### 3. Adapter Debug Adapter Protocol (DAP) i rozszerzenie VS Code
 
-- [ ] Dodać adapter DAP dla typu debugowania `_DS`, uruchamiający EXE i łączący się z jego kanałem sterowania.
-- [ ] Obsłużyć co najmniej `initialize`, `launch`, `configurationDone`, `setBreakpoints`, `threads`, `stackTrace`, `scopes`, `variables`, `continue`, `next`, `stepIn`, `stepOut`, `pause` i `disconnect`.
-- [ ] Mapować breakpointy z marginesu edytora na punkty z `.dsdbg`; potwierdzać breakpointy nieosiągalne lub nieprawidłowe przez odpowiedź DAP.
-- [ ] Dodać konfigurację uruchamiania do `.vscode/launch.json` oraz instrukcję kompilacji debugowej.
+- [x] Dodać adapter DAP dla typu debugowania `_DS`, uruchamiający EXE i łączący się z jego kanałem sterowania.
+- [x] Obsłużyć co najmniej `initialize`, `launch`, `configurationDone`, `setBreakpoints`, `threads`, `stackTrace`, `scopes`, `variables`, `continue`, `next`, `stepIn`, `stepOut`, `pause` i `disconnect`.
+- [x] Mapować breakpointy z marginesu edytora na punkty z `.dsdbg`; potwierdzać breakpointy nieosiągalne lub nieprawidłowe przez odpowiedź DAP.
+- [x] Dodać konfigurację uruchamiania do `.vscode/launch.json` oraz instrukcję kompilacji debugowej.
 - [ ] Później dodać breakpointy warunkowe, warunki trafień, logpointy, podgląd wartości i ewaluację wyrażeń.
 
 ### 4. Stos wywołań i zmienne

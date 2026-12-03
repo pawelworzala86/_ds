@@ -8,6 +8,7 @@ export class Tokenizer{
     sourceFile:string|null = null
     sourceLines:string[]
     debugEnabled = false
+    debugDapEnabled = false
     index:number = 0
     constructor(text:string){
         this.original = text
@@ -22,6 +23,7 @@ export class Tokenizer{
         tokenizer.sourceLines = parent.sourceLines
         tokenizer.sourceFile = parent.sourceFile
         tokenizer.debugEnabled = parent.debugEnabled
+        tokenizer.debugDapEnabled = parent.debugDapEnabled
         tokenizer.tokens = tokens
         tokenizer.tokenLines = tokenLines
         return tokenizer
