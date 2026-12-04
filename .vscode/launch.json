@@ -15,6 +15,13 @@
       "request": "launch",
       "program": "${file}",
       "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "Debug examples/test2.ts",
+      "type": "ds",
+      "request": "launch",
+      "program": "${workspaceFolder}\\examples\\test2.ts",
+      "cwd": "${workspaceFolder}"
     }
   ]
 }
